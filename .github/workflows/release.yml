@@ -94,34 +94,22 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist-release/*
-          generate_release_notes: true
+          name: Scrawly v1.3.0 · Smart Proxy | پروکسی هوشمند
           body: |
-            ## Scrawly 1.2.2 — Clear connection errors
+            ## Scrawly 1.3.0 · پروکسی هوشمند
 
-            - The AI connection test shows the provider's own message, such as “This model
-              is at concurrency capacity”, instead of only an HTTP 429.
-            - A rate-limited (429) or busy (503) AI provider is retried once.
-            - The WordPress connection test shows the site's real reason: a wrong key, a
-              firewall page, or a missing plugin.
-            - The WordPress test also tries `/wp-json/...` when a site blocks `?rest_route=`.
-            - Requests send a Scrawly user agent, which fewer firewalls block.
-            - The Windows setup is fully offline: Python and the crawler browser are inside it.
-            - Installable packages for Windows, macOS and Linux.
+            منتشرکنندهٔ این نسخه [سینا احمدی](https://sinaahmadi.ir/) · [@farsico](https://github.com/farsico)
 
-            ---
+            در **تنظیمات ← سرور پروکسی** آدرس سرور و پورت را وارد کنید و «ذخیره و آزمایش پروکسی» را بزنید.
 
-            ## Scrawly ۱.۲.۱ — رفع مشکل باز نشدن در ویندوز
+            - **هوشمند** خزش عمومی را مستقیم آغاز می‌کند. در صورت خطای برقراری اتصال، مسیر پروکسی را امتحان می‌کند و مسیر موفق را برای همان مبدأ تا پایان خزش به خاطر می‌سپارد.
+            - **فقط هوش مصنوعی** خزش را مستقیم نگه می‌دارد. هر دو حالت فعال، چت، پیشنهادهای هوش مصنوعی و بردارسازی خارجی را از پروکسی می‌فرستند. برای سرویس‌های محلی از localhost یا IP خصوصی استفاده کنید.
+            - HTTP و HTTPS از نام کاربری و رمز پشتیبانی می‌کنند. SOCKS5 بدون احراز هویت پشتیبانی می‌شود. رمز پروکسی روی دستگاه رمزنگاری می‌شود.
 
-            - برنامه نصب‌شده حالا از منوی Start و میان‌بر دسکتاپ باز می‌شود. یک لانچر کوچک
-              پیش از اجرای برنامه، خروجی Python را به یک فایل لاگ می‌فرستد؛ نبودِ خروجی خطا
-              باعث می‌شد برنامه پیش از باز شدن پنجره بسته شود.
-            - اجرای دوم پیام «Scrawly از قبل باز است» را نشان می‌دهد و بی‌صدا شکست نمی‌خورد.
-            - خطاهای اجرا در `%APPDATA%\Scrawly\launcher.log` و در یک پیام کوتاه نمایش داده می‌شوند.
-            - نسخه آفلاین هنگام اجرا دیگر به اینترنت برای به‌روزرسانی مراجعه نمی‌کند.
-            - ستاپ ویندوز کاملاً آفلاین است: Python و مرورگر خزنده همراه آن هستند.
-            - بسته‌های نصبی برای Windows، macOS و Linux.
+            ## Smart proxy routing
 
-            فایل‌های نصبی را از بخش Assets همین صفحه دانلود کنید. راهنمای کامل در
-            [README.md](https://github.com/abalfazljam/scrawly-seo-crawler#نصب) است.
+            Choose **Settings → Proxy server**. Routing is off by default. Remote AI requests require HTTPS in both active modes and never retry directly on proxy failure. Smart mode retries eligible public GET and HEAD requests only on connection failure, preserving HTTP responses including 403 and 429. The manual connectivity test contacts example.com without project data.
+
+            Original project by [Ilias Sami](https://iliassami.com/).
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -25,6 +25,7 @@ from sentinelseo.crawl.form_auth import (
 )
 from sentinelseo.crawl.form_auth import is_configured as form_auth_configured
 from sentinelseo.crawl.pdf import build_pdf_row, is_pdf
+from sentinelseo.proxy import CrawlRoutes
 
 from .models import (
     AgenticContext,
@@ -236,7 +237,9 @@ class Crawler:
         content_exclude: str = "",
         flatten_shadow_dom: bool = False,
         flatten_iframes: bool = False,
+        routes: Optional[CrawlRoutes] = None,
     ):
+        self.routes = routes or CrawlRoutes()
         self.concurrency = concurrency
         self.max_depth = max_depth
         self.max_pages = max_pages
@@ -962,6 +965,7 @@ class Crawler:
             if do_render and browser:
                 # 1. Desktop pass (viewport = SF Rendering Window Size).
                 desk_ctx = await browser.new_context(
+                    **self.routes.browser_options(final_url),
                     user_agent=self.user_agent,
                     viewport={"width": self.window_width, "height": self.window_height},
                 )
@@ -1021,6 +1025,7 @@ class Crawler:
 
                 # 2. Mobile pass
                 mob_ctx = await browser.new_context(
+                    **self.routes.browser_options(final_url),
                     user_agent=self.mobile_ua,
                     viewport=self.mobile_viewport,
                     is_mobile=True,
@@ -1156,8 +1161,23 @@ class Crawler:
                 else:
                     self.telemetry["authenticated"] = False
 
+            # A client-level Cookie or custom header would also be sent to
+            # third-party assets. Restrict explicit credentials on every hop.
+            seed_origin = self.routes.origin(httpx.URL(start_url))
+
+            async def guard_headers(request: httpx.Request) -> None:
+                if self.routes.origin(request.url) != seed_origin:
+                    for name in self.custom_headers:
+                        request.headers.pop(name, None)
+                    if "Cookie" in headers:
+                        request.headers.pop("Cookie", None)
+                elif self.custom_headers or "Cookie" in headers:
+                    request.extensions["scrawly_private"] = True
+
             async with httpx.AsyncClient(
-                headers=headers, verify=False, max_redirects=self.max_redirects
+                headers=headers, max_redirects=self.max_redirects,
+                event_hooks={"request": [guard_headers]},
+                **self.routes.options(verify=bool(self.custom_headers or self.form_auth)),
             ) as client:
                 # Probe AI access matrix
                 await self.probe_ai_access(client, start_url)

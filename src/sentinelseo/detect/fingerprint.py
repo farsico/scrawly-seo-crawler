@@ -17,6 +17,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from sentinelseo.proxy import CrawlRoutes
+
 # Each stack maps to the preset key of the same name in ``crawl.presets``.
 # A signal is (weight, kind, needle) where kind selects where we look. ``needle``
 # is a lowercase substring except for kind="re" (a compiled-at-use regex on the
@@ -240,12 +242,14 @@ async def detect_stack(
     url: str,
     user_agent: str = "ScrawlyBot/1.0 (+https://scrawly.app)",
     timeout: float = 12.0,
+    routes: CrawlRoutes | None = None,
 ) -> DetectionResult:
     """Fetch ``url`` and fingerprint its stack. Network errors -> generic result."""
     import httpx
 
     try:
         async with httpx.AsyncClient(
+            **(routes or CrawlRoutes()).options(),
             follow_redirects=True,
             timeout=timeout,
             headers={"User-Agent": user_agent},

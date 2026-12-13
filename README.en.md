@@ -18,7 +18,7 @@
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-6366f1"></a>
   <img alt="macOS, Windows and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-6366f1">
   <img alt="250 SEO checks" src="https://img.shields.io/badge/checks-250-a855f7">
-  <a href="https://github.com/abalfazljam/scrawly-seo-crawler/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/abalfazljam/scrawly-seo-crawler?color=a855f7"></a>
+  <a href="https://github.com/farsico/scrawly-seo-crawler/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/farsico/scrawly-seo-crawler?color=a855f7"></a>
 </p>
 
 **Scrawly** is a free, open-source desktop SEO crawler and technical site audit tool for
@@ -27,6 +27,14 @@ Engine Optimization) and agentic-web checks** on every page, maps the site's arc
 and explains in plain language what to fix. For WordPress sites it can also apply safe,
 reversible fixes. Scrawly is created by **[Ilias Sami](https://iliassami.com/)** and released
 for the SEO community under the MIT License.
+
+**Release 1.3.0 published by [Sina Ahmadi](https://sinaahmadi.ir/) · [@farsico](https://github.com/farsico)**
+
+In Settings → Proxy server, enter a URL with its port, e.g. `http://127.0.0.1:8080`.
+Choose AI only for direct crawling or Smart to retry public reads after connection failures.
+Both modes route external AI over HTTPS through your proxy. Use localhost or a private IP for local models.
+HTTP and HTTPS support optional credentials. SOCKS5 supports anonymous access.
+Save and test sends a HEAD request to example.com. Off restores system defaults.
 
 > **This edition (Persian fork):** the interface is fully Persian and right-to-left by
 > default, and switches to English with one click. Standalone installer builds are
@@ -57,7 +65,7 @@ for the SEO community under the MIT License.
 
 ### Prebuilt installable packages
 
-Open the [Releases](https://github.com/abalfazljam/scrawly-seo-crawler/releases) page
+Open the [Releases](https://github.com/farsico/scrawly-seo-crawler/releases) page
 and download the package for your system:
 
 | System | File | Notes |
@@ -77,13 +85,13 @@ The setup is several hundred MB because everything is inside it.
 **macOS or Linux** (Terminal):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/abalfazljam/scrawly-seo-crawler/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/farsico/scrawly-seo-crawler/main/install.sh | bash
 ```
 
 **Windows** (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/abalfazljam/scrawly-seo-crawler/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/farsico/scrawly-seo-crawler/main/install.ps1 | iex
 ```
 
 Then open **Scrawly** like any other app. There is nothing to sign up for.
@@ -95,7 +103,7 @@ You need **Python 3.11 or newer** and **git**. (Node.js is not needed: releases 
 interface prebuilt.)
 
 ```bash
-git clone https://github.com/abalfazljam/scrawly-seo-crawler.git Scrawly
+git clone https://github.com/farsico/scrawly-seo-crawler.git Scrawly
 cd Scrawly
 python3 scripts/install.py        # Windows: py scripts\install.py
 ```
@@ -272,7 +280,7 @@ Scrawly gets better from community input:
 
 - **In the app:** click the speech-bubble icon (**Send feedback**) at the bottom of the left
   bar. No GitHub account needed.
-- **On GitHub:** [open an issue](https://github.com/abalfazljam/scrawly-seo-crawler/issues) or
+- **On GitHub:** [open an issue](https://github.com/farsico/scrawly-seo-crawler/issues) or
   a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License and credits

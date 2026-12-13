@@ -2,6 +2,15 @@
 
 All notable changes to Scrawly. Versions follow [Semantic Versioning](https://semver.org/).
 
+## 1.3.0 (2026-12-13) — Smart proxy routing
+
+Published by [Sina Ahmadi](https://sinaahmadi.ir/) ([@farsico](https://github.com/farsico)).
+
+- Configure HTTP, HTTPS or anonymous SOCKS5 in Settings. Test the route with a single HEAD request to example.com.
+- Choose AI only or Smart. Remote chat, streaming, suggestions and embeddings use the configured proxy. Smart also retries eligible public crawl reads on connection failure and remembers successful routes per origin for the audit.
+- Protect saved proxy passwords with a local Fernet key. Discard the saved password when the server or username changes.
+- Restrict explicit login cookies and custom crawl headers to the initial origin. Keep credentialed reads on the direct route.
+
 ## 1.2.2 (2026-12) — Clear connection errors
 
 ### Fixes

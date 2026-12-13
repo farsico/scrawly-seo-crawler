@@ -352,6 +352,41 @@
                 </div>
               </div>
 
+              <form class="card settings-card" id="proxy-settings">
+                <div class="settings-card-head">
+                  <h3>Proxy server</h3>
+                  <span class="settings-card-desc">Smart mode connects directly first for public crawls. Remote AI calls use the proxy in both enabled modes. Local models stay direct.</span>
+                </div>
+                <div class="settings-grid">
+                  <label class="field">
+                    <span class="field-label">Routing</span>
+                    <select id="set-proxy-mode" class="field-ctl">
+                      <option value="off">Off (system defaults)</option>
+                      <option value="ai">AI only</option>
+                      <option value="smart">Smart (AI and crawl fallback)</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Server URL (HTTP, HTTPS, SOCKS5)</span>
+                    <input id="set-proxy-server" type="url" class="field-ctl mono" dir="ltr" placeholder="http://127.0.0.1:8080" autocomplete="off">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Username (optional, HTTP/HTTPS)</span>
+                    <input id="set-proxy-user" class="field-ctl mono" dir="ltr" autocomplete="off">
+                  </label>
+                  <label class="field">
+                    <span class="field-label">Proxy password <span class="settings-card-desc" id="proxy-hint"></span></span>
+                    <input id="set-proxy-password" type="password" class="field-ctl mono" dir="ltr" autocomplete="new-password">
+                  </label>
+                </div>
+                <span class="settings-card-desc">Credentials are saved locally. Clear the username to remove the password. The test contacts example.com through the proxy.</span>
+                <div class="settings-actions">
+                  <button class="btn btn-secondary" type="submit" value="test">Save and test proxy</button>
+                  <button class="btn btn-primary" type="submit" value="save">Save</button>
+                </div>
+                <div id="proxy-status" class="settings-status" role="status"></div>
+              </form>
+
               <!-- AI provider -->
               <div class="card settings-card">
                 <div class="settings-card-head">

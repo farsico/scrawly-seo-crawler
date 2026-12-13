@@ -18,7 +18,7 @@
   <b>مجوز MIT</b> ·
   <b>macOS، Windows و Linux</b> ·
   <b>۲۵۰ بررسی</b> ·
-  <a href="https://github.com/abalfazljam/scrawly-seo-crawler/releases"><b>نسخه ۱.۱.۰</b></a>
+  <a href="https://github.com/farsico/scrawly-seo-crawler/releases"><b>نسخه ۱.۳.۰</b></a>
 </p>
 
 **Scrawly** یک خزنده دسکتاپ رایگان و متن‌باز سئو و ابزار بازرسی فنی سایت برای
@@ -28,6 +28,14 @@ macOS، Windows و Linux است. یک وب‌سایت را خزش می‌کند�
 سایت‌های وردپرس می‌تواند اصلاح‌های ایمن و بازگشت‌پذیر هم اعمال کند. Scrawly را
 **[Ilias Sami](https://iliassami.com/)** ساخته و زیر مجوز MIT برای جامعه سئو
 منتشر کرده است.
+
+**انتشار ۱.۳.۰ توسط [سینا احمدی](https://sinaahmadi.ir/) · [@farsico](https://github.com/farsico)**
+
+در «تنظیمات ← سرور پروکسی» آدرس همراه با پورت را وارد کنید، مثلاً `http://127.0.0.1:8080`.
+حالت «فقط هوش مصنوعی» خزش را مستقیم نگه می‌دارد. «هوشمند» هنگام خطای اتصال، خزش عمومی را از پروکسی امتحان می‌کند.
+هر دو حالت برای سرویس‌های خارجی هوش مصنوعی به HTTPS نیاز دارند. برای مدل‌های محلی از IP خصوصی یا localhost استفاده کنید.
+برای پروکسی HTTP و HTTPS ورود اختیاری است. SOCKS5 بدون رمز پشتیبانی می‌شود.
+دکمهٔ آزمایش یک درخواست به example.com می‌فرستد. تنظیمات پیش‌فرض سیستم با انتخاب «خاموش» اعمال می‌شود.
 
 > **این نسخه (فورک فارسی):** رابط کاربری به‌طور کامل فارسی و راست‌چین است،
 > پیش‌فرض فارسی است و با یک کلیک به انگلیسی تغییر می‌کند. برای Windows، macOS و
@@ -58,7 +66,7 @@ macOS، Windows و Linux است. یک وب‌سایت را خزش می‌کند�
 
 ### نسخه‌های نصبی از پیش ساخته‌شده
 
-به صفحه [Releases](https://github.com/abalfazljam/scrawly-seo-crawler/releases)
+به صفحه [Releases](https://github.com/farsico/scrawly-seo-crawler/releases)
 بروید و بسته مناسب سیستم خود را دانلود کنید:
 
 | سیستم | فایل | توضیح |
@@ -78,13 +86,13 @@ macOS، Windows و Linux است. یک وب‌سایت را خزش می‌کند�
 **macOS یا Linux** (Terminal):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/abalfazljam/scrawly-seo-crawler/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/farsico/scrawly-seo-crawler/main/install.sh | bash
 ```
 
 **Windows** (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/abalfazljam/scrawly-seo-crawler/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/farsico/scrawly-seo-crawler/main/install.ps1 | iex
 ```
 
 سپس **Scrawly** را مثل هر برنامه دیگری باز کنید. نیازی به ثبت‌نام نیست.
@@ -96,7 +104,7 @@ irm https://raw.githubusercontent.com/abalfazljam/scrawly-seo-crawler/main/insta
 انتشار رابط کاربری را از پیش ساخته‌شده همراه دارند.)
 
 ```bash
-git clone https://github.com/abalfazljam/scrawly-seo-crawler.git Scrawly
+git clone https://github.com/farsico/scrawly-seo-crawler.git Scrawly
 cd Scrawly
 python3 scripts/install.py        # Windows: py scripts\install.py
 ```
@@ -278,7 +286,7 @@ Scrawly را [Ilias Sami](https://iliassami.com/)، مشاور سئو، به‌�
 Scrawly با ورودی جامعه بهتر می‌شود:
 
 - **در برنامه:** روی نماد گفتگو (**ارسال بازخورد**) در پایین نوار کناری کلیک کنید. به حساب GitHub نیاز نیست.
-- **در GitHub:** [issue باز کنید](https://github.com/abalfazljam/scrawly-seo-crawler/issues)
+- **در GitHub:** [issue باز کنید](https://github.com/farsico/scrawly-seo-crawler/issues)
   یا pull request بفرستید. [CONTRIBUTING.md](CONTRIBUTING.md) را ببینید.
 
 ## مجوز و اعتبار

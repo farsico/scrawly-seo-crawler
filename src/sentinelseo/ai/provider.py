@@ -17,6 +17,8 @@ from typing import Any, Callable, Dict, Iterable, Iterator, List
 
 import httpx
 
+from sentinelseo.proxy import ProxySettings
+
 _USER_AGENT = "Scrawly (+https://scrawly.app)"
 _RETRY_STATUS = (429, 503)
 _MAX_RETRY_WAIT = 3.0
@@ -68,11 +70,12 @@ def _retry_wait(resp: httpx.Response) -> float:
 
 
 def _post(
-    url: str, headers: Dict[str, str], payload: Dict[str, Any], timeout: float
+    url: str, headers: Dict[str, str], payload: Dict[str, Any], timeout: float,
+    routing: ProxySettings,
 ) -> httpx.Response:
     """POST once, then retry once while the provider is limiting or busy."""
     for attempt in (0, 1):
-        resp = httpx.post(url, timeout=timeout, headers=headers, json=payload)
+        resp = httpx.post(url, timeout=timeout, headers=headers, json=payload, **routing.ai_options(url))
         if attempt == 0 and resp.status_code in _RETRY_STATUS:
             time.sleep(_retry_wait(resp))
             continue
@@ -85,12 +88,13 @@ def _stream_events(
     headers: Dict[str, str],
     payload: Dict[str, Any],
     timeout: float,
+    routing: ProxySettings,
     parse: Callable[[Iterable[str]], Iterator[str]],
 ) -> Iterator[str]:
     """Stream deltas, retrying once while the provider is limiting or busy."""
     for attempt in (0, 1):
         with httpx.stream(
-            "POST", url, timeout=timeout, headers=headers, json=payload
+            "POST", url, timeout=timeout, headers=headers, json=payload, **routing.ai_options(url)
         ) as resp:
             if attempt == 0 and resp.status_code in _RETRY_STATUS:
                 resp.read()
@@ -180,7 +184,7 @@ def ai_complete(cfg: Dict[str, Any], system: str, prompt: str, max_tokens: int =
                 "system": system,
                 "messages": [{"role": "user", "content": prompt}],
             },
-            timeout=45.0,
+            timeout=45.0, routing=cfg.get("routing", ProxySettings()),
         )
         _check(resp)
         data = resp.json()
@@ -204,7 +208,7 @@ def ai_complete(cfg: Dict[str, Any], system: str, prompt: str, max_tokens: int =
                 {"role": "user", "content": prompt},
             ],
         },
-        timeout=45.0,
+        timeout=45.0, routing=cfg.get("routing", ProxySettings()),
     )
     _check(resp)
     choice = resp.json()["choices"][0]["message"]["content"]
@@ -247,7 +251,7 @@ def ai_stream(
                 "messages": messages,
                 "stream": True,
             },
-            timeout=60.0,
+            timeout=60.0, routing=cfg.get("routing", ProxySettings()),
             parse=_parse_anthropic,
         )
         return
@@ -266,6 +270,6 @@ def ai_stream(
             "stream": True,
             "messages": [{"role": "system", "content": system}, *messages],
         },
-        timeout=60.0,
+        timeout=60.0, routing=cfg.get("routing", ProxySettings()),
         parse=_parse_openai,
     )

@@ -110,7 +110,7 @@ The interface is Persian by default. Use the EN button (or Settings > Language)
 to switch to English.  /  رابط پیش‌فرض فارسی است. با دکمه EN یا تنظیمات > زبان
 به انگلیسی بروید.
 
-Project: https://github.com/abalfazljam/scrawly-seo-crawler
+Project: https://github.com/farsico/scrawly-seo-crawler
 """
 
 LAUNCHERS = {

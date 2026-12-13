@@ -10,7 +10,7 @@ export const PROJECT = {
   author: 'Ilias Sami',
   site: 'https://iliassami.com/',
   email: 'me@iliassami.com',
-  repo: 'https://github.com/abalfazljam/scrawly-seo-crawler',
+  repo: 'https://github.com/farsico/scrawly-seo-crawler',
   license: 'MIT License',
 };
 
@@ -52,6 +52,9 @@ export function openAbout() {
         website for search and AI-search readiness, see what to fix, and fix
         WordPress sites safely. No account, no limits, free forever.</p>
       <dl class="about-meta">
+        <dt>Release publisher</dt>
+        <dd><a href="https://sinaahmadi.ir/" data-ext>Sina Ahmadi</a>
+          (<a href="https://github.com/farsico" data-ext dir="ltr">@farsico</a>)</dd>
         <dt>Created by</dt>
         <dd><a href="${esc(PROJECT.site)}" data-ext>${esc(PROJECT.author)}</a>
           (<a href="${esc(PROJECT.site)}" data-ext>iliassami.com</a>)</dd>

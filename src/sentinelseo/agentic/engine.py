@@ -15,6 +15,8 @@ from typing import Any, List, Optional
 
 import httpx
 
+from sentinelseo.proxy import CrawlRoutes
+
 from .models import AgenticReport, Category, ProbeResult, ProbeStatus, Step
 from .probes import (
     COMMERCE_PROBES,
@@ -200,6 +202,7 @@ async def run_agentic_audit(
     browser: Any = None,
     stack: str = "",
     client: Optional[httpx.AsyncClient] = None,
+    routes: CrawlRoutes | None = None,
     timeout: float = 8.0,
     user_agent: str = "ScrawlyBot/1.0 (+agentic-readiness-audit)",
 ) -> AgenticReport:
@@ -207,6 +210,7 @@ async def run_agentic_audit(
     started = time.time()
     owns_client = client is None
     client = client or httpx.AsyncClient(
+        **(routes or CrawlRoutes()).options(),
         timeout=timeout, follow_redirects=True,
         limits=httpx.Limits(max_connections=12),
     )

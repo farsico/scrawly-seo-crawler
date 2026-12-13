@@ -26,4 +26,4 @@ Scrawly در این مسیر نصب شد:  %USERPROFILE%\Scrawly
 بروید. دکمه فا شما را به فارسی برمی‌گرداند.
 
 Project / پروژه:
-https://github.com/abalfazljam/scrawly-seo-crawler
+https://github.com/farsico/scrawly-seo-crawler

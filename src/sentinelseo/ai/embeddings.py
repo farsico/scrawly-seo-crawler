@@ -19,6 +19,8 @@ import math
 import os
 from typing import Any, Dict, List, Optional
 
+from sentinelseo.proxy import ProxySettings
+
 
 def embed_config(settings: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Resolve the embeddings provider.
@@ -32,6 +34,7 @@ def embed_config(settings: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """
     s = settings or {}
     return {
+        "routing": ProxySettings.read(s),
         "base_url": (os.environ.get("SCRAWLY_EMBED_BASE_URL") or "").strip(),
         "model": (s.get("embed_model") or os.environ.get("SCRAWLY_EMBED_MODEL") or "").strip(),
         "api_key": (os.environ.get("SCRAWLY_EMBED_KEY") or "").strip(),
@@ -68,7 +71,8 @@ def embed_texts(
         for i in range(0, len(texts), max(1, batch_size)):
             chunk = texts[i:i + max(1, batch_size)]
             r = httpx.post(url, headers=headers, timeout=60,
-                           json={"model": c["model"], "input": chunk})
+                           json={"model": c["model"], "input": chunk},
+                           **c.get("routing", ProxySettings()).ai_options(url))
             if r.status_code != 200:
                 return []
             data = r.json().get("data") or []

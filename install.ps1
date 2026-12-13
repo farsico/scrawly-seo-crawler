@@ -1,6 +1,6 @@
 # Scrawly one-line installer for Windows (PowerShell).
 #
-#   irm https://raw.githubusercontent.com/abalfazljam/scrawly-seo-crawler/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/farsico/scrawly-seo-crawler/main/install.ps1 | iex
 #
 # Checks for git and Python 3.11+ (installing them with winget when missing),
 # downloads Scrawly into %USERPROFILE%\Scrawly (or $env:SCRAWLY_HOME), and runs
@@ -8,7 +8,7 @@
 # Re-running it updates an existing install.
 $ErrorActionPreference = 'Stop'
 
-$Repo = if ($env:SCRAWLY_REPO) { $env:SCRAWLY_REPO } else { 'https://github.com/abalfazljam/scrawly-seo-crawler.git' }
+$Repo = if ($env:SCRAWLY_REPO) { $env:SCRAWLY_REPO } else { 'https://github.com/farsico/scrawly-seo-crawler.git' }
 $Dest = if ($env:SCRAWLY_HOME) { $env:SCRAWLY_HOME } else { Join-Path $env:USERPROFILE 'Scrawly' }
 
 function Have([string]$cmd) { [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }

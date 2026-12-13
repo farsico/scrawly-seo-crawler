@@ -1072,6 +1072,10 @@ async function loadSettings() {
     if (!res.ok) return;
     const s = await res.json();
     const set = (id, val) => { const el = document.getElementById(id); if (el && val != null) el.value = val; };
+    set('set-proxy-mode', s.proxy_mode);
+    set('set-proxy-server', s.proxy_server);
+    set('set-proxy-user', s.proxy_username);
+    document.getElementById('proxy-hint').textContent = s.proxy_password_set ? 'Saved. Leave blank to keep.' : '';
     // AI provider
     set('set-ai-provider', s.ai_provider || 'anthropic');
     set('set-ai-kind', s.ai_kind || 'openai');
@@ -1086,6 +1090,55 @@ async function loadSettings() {
     set('set-brand-contact', s.report_brand_contact);
   } catch (e) { console.error(e); }
 }
+
+document.getElementById('proxy-settings').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const test = event.submitter?.value === 'test';
+  const form = event.currentTarget;
+  const status = document.getElementById('proxy-status');
+  const password = document.getElementById('set-proxy-password');
+  const payload = {
+    proxy_mode: document.getElementById('set-proxy-mode').value,
+    proxy_server: document.getElementById('set-proxy-server').value.trim(),
+    proxy_username: document.getElementById('set-proxy-user').value.trim(),
+    proxy_password: password.value,
+  };
+  const report = (message, ok) => {
+    status.style.color = ok ? 'var(--color-passed)' : 'var(--color-critical)';
+    status.textContent = message;
+  };
+  if (test && !payload.proxy_server) {
+    report('Enter a proxy server URL with a port.', false);
+    return;
+  }
+  const controls = Array.from(form.elements);
+  controls.forEach(el => { el.disabled = true; });
+  status.textContent = test ? 'Saving + testing…' : '';
+  try {
+    const res = await fetch(`${API_BASE}/settings`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      report('Check the proxy URL, port and credentials. SOCKS5 requires anonymous access.', false);
+      return;
+    }
+    const saved = await res.json();
+    password.value = '';
+    document.getElementById('set-proxy-server').value = saved.proxy_server;
+    document.getElementById('proxy-hint').textContent = saved.proxy_password_set ? 'Saved. Leave blank to keep.' : '';
+    if (test) {
+      const result = await fetch(`${API_BASE}/proxy/test`, { method: 'POST' });
+      const ok = result.ok && (await result.json()).ok;
+      report(ok ? 'Proxy connection successful.' : 'Saved, but the proxy test failed.', ok);
+    } else {
+      report('Proxy settings saved.', true);
+    }
+  } catch {
+    report('Network error.', false);
+  } finally {
+    controls.forEach(el => { el.disabled = false; });
+  }
+});
 
 // AI provider presets → autofill kind/base/model on provider change.
 const AI_PRESETS = {

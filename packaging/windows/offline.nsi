@@ -12,7 +12,7 @@ Unicode true
 !include "LogicLib.nsh"
 
 !ifndef VERSION
-  !define VERSION "1.2.2"
+  !define VERSION "1.3.0"
 !endif
 !ifndef STAGE
   !error "STAGE is required (the folder that holds runtime, browsers, src and ui)"
@@ -25,7 +25,7 @@ Unicode true
 !endif
 
 !define APPNAME "Scrawly"
-!define COMPANY "Scrawly"
+!define COMPANY "Sina Ahmadi (farsico)"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Scrawly"
 
 Name "${APPNAME} ${VERSION}"

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Scrawly one-line installer for macOS and Linux.
 #
-#   curl -fsSL https://raw.githubusercontent.com/abalfazljam/scrawly-seo-crawler/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/farsico/scrawly-seo-crawler/main/install.sh | bash
 #
 # Checks for git and Python 3.11+, downloads Scrawly into ~/Scrawly (or
 # $SCRAWLY_HOME), and runs its installer, which adds Scrawly to your apps.
 # Re-running it updates an existing install.
 set -euo pipefail
 
-REPO="${SCRAWLY_REPO:-https://github.com/abalfazljam/scrawly-seo-crawler.git}"
+REPO="${SCRAWLY_REPO:-https://github.com/farsico/scrawly-seo-crawler.git}"
 DEST="${SCRAWLY_HOME:-$HOME/Scrawly}"
 OS="$(uname -s)"
 

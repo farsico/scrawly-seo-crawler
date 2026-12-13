@@ -10,14 +10,14 @@ Unicode true
 !include "LogicLib.nsh"
 
 !ifndef VERSION
-  !define VERSION "1.1.0"
+  !define VERSION "1.3.0"
 !endif
 !ifndef ROOT
   !define ROOT "..\.."
 !endif
 
 !define APPNAME "Scrawly"
-!define COMPANY "Scrawly"
+!define COMPANY "Sina Ahmadi (farsico)"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Scrawly"
 
 Name "${APPNAME} ${VERSION}"
@@ -53,7 +53,7 @@ Section "Install"
   nsExec::ExecToLog 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$TEMP\ScrawlySetup\install.ps1"'
   Pop $0
   ${If} $0 != 0
-    MessageBox MB_ICONSTOP "Scrawly could not be installed (exit code $0).$\r$\n$\r$\nRun PowerShell as a normal user and try again. See https://github.com/abalfazljam/scrawly-seo-crawler for help."
+    MessageBox MB_ICONSTOP "Scrawly could not be installed (exit code $0).$\r$\n$\r$\nRun PowerShell as a normal user and try again. See https://github.com/farsico/scrawly-seo-crawler for help."
     Abort
   ${EndIf}
 

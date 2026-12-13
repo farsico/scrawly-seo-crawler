@@ -37,6 +37,7 @@ from sentinelseo.db.session import (
     engine,
     set_current_owner,
 )
+from sentinelseo.proxy import CrawlRoutes, ProxySettings, password_cipher
 from sentinelseo.web import crawl_gate
 
 app = FastAPI(title="Scrawly Execution Hub API")
@@ -560,7 +561,7 @@ async def detect_client_stack(client_id: int) -> dict[str, Any]:
         db.close()
         raise HTTPException(status_code=404, detail="Client not found")
     target = _normalize_target(client.wp_url or client.base_url)
-    det = await detect_stack(target)
+    det = await detect_stack(target, routes=CrawlRoutes(ProxySettings.read(_load_settings())))
     preset = _preset_for(det.stack, det.subcategory)
     client.detected_stack = det.to_dict()
     db.commit()
@@ -694,7 +695,7 @@ async def _enrich_site(
 
     robots_status = 404
     robots_content_type = "text/plain"
-    async with httpx.AsyncClient(follow_redirects=True, verify=False) as c:
+    async with httpx.AsyncClient(follow_redirects=True, **crawler.routes.options(verify=False)) as c:
         try:
             r = await c.get(f"{base}/robots.txt", timeout=5.0)
             robots_status = r.status_code
@@ -906,7 +907,10 @@ async def do_audit(crawl_id: int, target_url: str, config: dict[str, Any],
 
     db = None
     try:
+        settings = _load_settings()
+        routes = CrawlRoutes(ProxySettings.read(settings))
         crawler = Crawler(
+            routes=routes,
             concurrency=concurrency,
             max_depth=max_depth,
             render=js_render,
@@ -1089,13 +1093,14 @@ async def do_audit(crawl_id: int, target_url: str, config: dict[str, Any],
         if config.get("embeddings_enrich"):
             from sentinelseo.ai import embeddings as _emb
 
-            if _emb.is_configured():
+            embed_cfg = _emb.embed_config(settings)
+            if _emb.is_configured(embed_cfg):
                 def _embed() -> dict[str, Any]:
                     pairs = [(u.address, (getattr(u, "main_text", "") or "")[:6000])
                              for u in urls if (getattr(u, "main_text", "") or "").strip()]
                     if not pairs:
                         return {}
-                    vecs = _emb.embed_texts([t for _a, t in pairs])
+                    vecs = _emb.embed_texts([t for _a, t in pairs], embed_cfg)
                     if not vecs:
                         return {}
                     if len(vecs) != len(pairs):
@@ -1162,7 +1167,7 @@ async def do_audit(crawl_id: int, target_url: str, config: dict[str, Any],
                     _agentic_browser = await launch_chromium(_pw, headless=True)
                 agentic_rep = await run_agentic_audit(
                     target_url,
-                    browser=_agentic_browser,
+                    browser=_agentic_browser, routes=routes,
                     stack=str(config.get("stack") or ""),
                 )
                 if crawl_record:
@@ -1352,6 +1357,10 @@ async def do_audit(crawl_id: int, target_url: str, config: dict[str, Any],
             db.close()
 
 DEFAULT_CRAWL_SETTINGS: dict[str, Any] = {
+    "proxy_mode": "off",
+    "proxy_server": "",
+    "proxy_username": "",
+    "proxy_password": "",
     "user_agent": "ScrawlyBot/1.0",
     "concurrency": 8,
     "max_depth": 3,
@@ -1382,6 +1391,13 @@ def _load_settings() -> dict[str, Any]:
     row = db.query(AppSettings).filter(AppSettings.id == 1).first()
     data = dict(row.data) if row and row.data else {}
     db.close()
+    if data.get("proxy_password"):
+        from cryptography.fernet import InvalidToken
+        try:
+            data["proxy_password"] = password_cipher().decrypt(data["proxy_password"].encode()).decode()
+        except (InvalidToken, OSError, ValueError):
+            # Keep settings editable if the database was moved to another user.
+            data["proxy_password"] = ""
     return {**DEFAULT_CRAWL_SETTINGS, **data}
 
 
@@ -1390,7 +1406,7 @@ def _load_settings() -> dict[str, Any]:
 # embeddings.py / backlinks.py), but these are masked as defence-in-depth in case
 # a value ever lands in settings.
 _SECRET_KEYS = (
-    "ai_api_key", "wp_connection_key", "embed_api_key",
+    "ai_api_key", "wp_connection_key", "embed_api_key", "proxy_password",
     "scrawly_moz_access_id", "scrawly_moz_secret_key",
     "scrawly_ahrefs_token", "scrawly_majestic_key",
 )
@@ -1417,8 +1433,29 @@ def put_settings(data: dict[str, Any]) -> dict[str, Any]:
     # Blank secret in the payload means "keep the stored one" (masked round-trip).
     data = dict(data)
     for k in _SECRET_KEYS:
+        if k in data and not isinstance(data[k], str) and data[k] is not None:
+            db.close()
+            raise HTTPException(status_code=400, detail="Invalid secret value.")
         if k in data and not (data[k] or "").strip():
             data.pop(k)
+    # A masked secret is reusable only for the exact same endpoint and account.
+    if any(k.startswith("proxy_") for k in data):
+        try:
+            proxy = ProxySettings.read({**existing, "proxy_password": "", **data})
+        except (ValueError, httpx.InvalidURL):
+            db.close()
+            raise HTTPException(status_code=400, detail="Invalid proxy settings.") from None
+        if proxy.password:
+            try:
+                data["proxy_password"] = password_cipher().encrypt(proxy.password.encode()).decode()
+            except (OSError, ValueError):
+                db.close()
+                raise HTTPException(status_code=500, detail="Could not store the proxy password.") from None
+        clear = data.pop("proxy_clear", False)
+        if (proxy.server != existing.get("proxy_server") or
+                proxy.username != existing.get("proxy_username") or clear):
+            existing.pop("proxy_password", None)
+        data.update(proxy_server=proxy.server, proxy_username=proxy.username)
     # A stored AI key belongs to its provider: if the provider's address moves to
     # another host without a new key, drop the old key instead of sending it there.
     new_base = data.get("ai_base_url")
@@ -1457,11 +1494,26 @@ def _ai_config() -> dict[str, Any]:
     """AI provider config — UI settings first, then SCRAWLY_AI_* env vars."""
     s = _load_settings()
     return {
+        "routing": ProxySettings.read(s),
         "kind": s.get("ai_kind") or os.environ.get("SCRAWLY_AI_KIND") or "openai",
         "base_url": s.get("ai_base_url") or os.environ.get("SCRAWLY_AI_BASE_URL") or "",
         "model": s.get("ai_model") or os.environ.get("SCRAWLY_AI_MODEL") or "",
         "api_key": s.get("ai_api_key") or os.environ.get("SCRAWLY_AI_KEY") or "",
     }
+
+
+@app.post("/api/proxy/test")
+def proxy_test() -> dict[str, bool]:
+    """Manual connectivity check with no project, session or AI data."""
+    proxy = ProxySettings.read(_load_settings())
+    if not proxy.server:
+        return {"ok": False}
+    try:
+        response = httpx.head("https://example.com/", proxy=proxy.connection(),
+                              timeout=8, trust_env=False)
+        return {"ok": response.is_success}
+    except httpx.HTTPError:
+        return {"ok": False}
 
 
 @app.post("/api/ai/test")
@@ -1657,7 +1709,7 @@ async def detect_endpoint(url: str) -> dict[str, Any]:
     from sentinelseo.detect import detect_stack
 
     target = _normalize_target(url)
-    det = await detect_stack(target)
+    det = await detect_stack(target, routes=CrawlRoutes(ProxySettings.read(_load_settings())))
     preset = _preset_for(det.stack, det.subcategory)
     return {"url": target, "detection": det.to_dict(), "preset": preset}
 
@@ -1716,7 +1768,7 @@ async def start_public_audit(
     if stack:
         detection = {"stack": stack, "subcategory": subcategory, "confidence": 1.0}
     else:
-        det = await detect_stack(target)
+        det = await detect_stack(target, routes=CrawlRoutes(ProxySettings.read(_load_settings())))
         stack, subcategory = det.stack, det.subcategory
         detection = det.to_dict()
     preset = _preset_for(stack, subcategory)
@@ -2368,7 +2420,8 @@ async def agentic_rerun(crawl_id: int) -> dict[str, Any]:
     except Exception:
         browser = None
     try:
-        rep = await run_agentic_audit(target, browser=browser, stack=stack)
+        rep = await run_agentic_audit(target, browser=browser, stack=stack,
+                                      routes=CrawlRoutes(ProxySettings.read(_load_settings())))
         crawl.agentic_report = rep.to_dict()
         db.commit()
         out = crawl.agentic_report
